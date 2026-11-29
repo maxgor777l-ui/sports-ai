@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
@@ -100,37 +100,37 @@
 <body>
   <main class="container">
     <header>
-      <div class="logo">рџЏ† SPORTS AI</div>
-      <div class="subtitle">РЈРјРЅС‹Р№ Р°РЅР°Р»РёР· СЃРїРѕСЂС‚РёРІРЅС‹С… СЃРѕР±С‹С‚РёР№</div>
+      <div class="logo">🏆 SPORTS AI</div>
+      <div class="subtitle">Умный анализ спортивных событий</div>
     </header>
 
     
 
     <section class="card" id="uploadCard">
-      <h2>рџ“ё Р—Р°РіСЂСѓР·РєР° СЃРѕР±С‹С‚РёСЏ</h2>
+      <h2>📸 Загрузка события</h2>
       <label class="upload" for="photo">
-        <div class="upload-icon">вЃпёЏ</div>
-        <img id="photoPreview" class="upload-preview" alt="???????????? ???????????? ????">
-        <strong>Р’С‹Р±РµСЂРё СЃРєСЂРёРЅС€РѕС‚ РјР°С‚С‡Р°</strong>
-        <p>РР»Рё СЃРґРµР»Р°Р№ РЅРѕРІРѕРµ С„РѕС‚Рѕ</p>
+        <div class="upload-icon">☁️</div>
+        <img id="photoPreview" class="upload-preview" alt="Предпросмотр загруженного изображения">
+        <strong>Выбери скриншот матча</strong>
+        <p>Или сделай новое фото</p>
         <div id="fileName"></div>
       </label>
       <input id="photo" type="file" accept="image/*">
-      <button id="analyze">вЊ• РџСЂРѕР°РЅР°Р»РёР·РёСЂРѕРІР°С‚СЊ СЃРѕР±С‹С‚РёРµ</button>
+      <button id="analyze">⌕ Проанализировать событие</button>
     </section>
 
     <section class="card">
-      <div class="section-title">рџЋЇ Р’РћР—РњРћР–РќРћРЎРўР SPORTS AI</div>
-      <div class="feature">рџЏџпёЏ Р Р°СЃРїРѕР·РЅР°РІР°РЅРёРµ СЂР°Р·РЅС‹С… РІРёРґРѕРІ СЃРїРѕСЂС‚Р°</div>
-      <div class="feature">рџ“Љ РђРЅР°Р»РёР· СЃС‚Р°С‚РёСЃС‚РёРєРё Рё С„РѕСЂРјС‹ РєРѕРјР°РЅРґ</div>
-      <div class="feature">рџ§  РЎСЂР°РІРЅРµРЅРёРµ РґРѕСЃС‚СѓРїРЅС‹С… РёРіСЂРѕРІС‹С… СЂС‹РЅРєРѕРІ</div>
-      <div class="feature">рџЋЇ РџСЂРѕРіРЅРѕР·С‹ СЃ РѕС†РµРЅРєРѕР№ СЂРёСЃРєРѕРІ</div>
-      <div class="feature">рџ“Ѓ РСЃС‚РѕСЂРёСЏ Р°РЅР°Р»РёР·РѕРІ</div>
+      <div class="section-title">🎯 ВОЗМОЖНОСТИ SPORTS AI</div>
+      <div class="feature">🏟️ Распознавание разных видов спорта</div>
+      <div class="feature">📊 Анализ статистики и формы команд</div>
+      <div class="feature">🧠 Сравнение доступных игровых рынков</div>
+      <div class="feature">🎯 Прогнозы с оценкой рисков</div>
+      <div class="feature">📁 История анализов</div>
     </section>
 
     <section class="card" id="resultCard">
-      <div class="section-title">рџ“€ Р Р•Р—РЈР›Р¬РўРђРў РђРќРђР›РР—Рђ</div>
-      <p id="placeholder" class="muted">Р—Р°РіСЂСѓР·Рё СЃРєСЂРёРЅС€РѕС‚ РёР»Рё РЅР°Р¶РјРё В«РџРѕСЃРјРѕС‚СЂРµС‚СЊ РїСЂРёРјРµСЂ СЂРµР·СѓР»СЊС‚Р°С‚Р°В».</p>
+      <div class="section-title">📈 РЕЗУЛЬТАТ АНАЛИЗА</div>
+      <p id="placeholder" class="muted">Загрузи скриншот или нажми «Посмотреть пример результата».</p>
 
     </section>
 
@@ -140,7 +140,7 @@
         <div id="accessBar" class="hidden"></div>
         <p id="accessMessage" class="hidden"></p>
       </div>
-      SPORTS AI ? ?????????? ???????
+      SPORTS AI • Умный анализ спортивных событий
     </footer>
   </main>
 
@@ -167,17 +167,17 @@
       const status = access.status;
 
       if (status === "pro") {
-        accessCount.textContent = "SPORTS AI PRO";
-        accessMessage.textContent = "PRO subscription active.";
+        accessCount.textContent = "Доступ PRO активен";
+        accessMessage.textContent = "Полный доступ к анализу активен.";
       } else if (status === "registration_required") {
-        accessCount.textContent = "Registration required";
-        accessMessage.textContent = "Complete partner registration to unlock analysis.";
+        accessCount.textContent = "Требуется регистрация";
+        accessMessage.textContent = "Зарегистрируйтесь через кнопку в Telegram-боте.";
       } else if (status === "subscription_required") {
-        accessCount.textContent = "Free analyses used: " + limit + "/" + limit;
-        accessMessage.textContent = "Subscribe to SPORTS AI PRO to continue.";
+        accessCount.textContent = "Бесплатные попытки закончились: " + limit + " из " + limit;
+        accessMessage.textContent = "Для продолжения необходим платный доступ.";
       } else {
-        accessCount.textContent = "Free analyses remaining: " + remaining + "/" + limit;
-        accessMessage.textContent = "Your free analysis counter.";
+        accessCount.textContent = "Осталось " + remaining + " из " + limit + " попыток";
+        accessMessage.textContent = "Счётчик бесплатных попыток.";
       }
 
       accessBar.style.width = (status === "pro" ? 100 : remaining / limit * 100) + "%";
@@ -188,8 +188,8 @@
 
     async function loadAccess() {
       if (!initData) {
-        accessCount.textContent = "Open through Telegram";
-        accessMessage.textContent = "Telegram account verification is required.";
+        accessCount.textContent = "Откройте приложение через Telegram";
+        accessMessage.textContent = "Необходима проверка аккаунта Telegram.";
         analyzeButton.disabled = true;
         return;
       }
@@ -206,8 +206,8 @@
 
         renderAccess(data);
       } catch (error) {
-        accessCount.textContent = "РћС€РёР±РєР°: " + (error.message || "РЅРµРёР·РІРµСЃС‚РЅР°СЏ РѕС€РёР±РєР°") + " | SDK: " + (!!tg) + " | initData: " + (!!initData) + " | РґР»РёРЅР°: " + initData.length;
-        accessMessage.textContent = "Check that the Sports AI server is running.";
+        accessCount.textContent = "Откройте приложение через Telegram";
+        accessMessage.textContent = "Необходима проверка аккаунта Telegram.";
         analyzeButton.disabled = true;
       }
     }
@@ -219,7 +219,7 @@
 
     photo.addEventListener("change", () => {
       const file = photo.files?.[0];
-      fileName.textContent = file ? `???????: ${file.name}` : "";
+      fileName.textContent = file ? `Файл: ${file.name}` : "";
 
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
@@ -246,7 +246,7 @@ analyzeButton.addEventListener("click", async () => {
   const file = photo.files?.[0];
 
   if (!file) {
-    alert("РЎРЅР°С‡Р°Р»Р° РІС‹Р±РµСЂРё СЃРєСЂРёРЅС€РѕС‚ РјР°С‚С‡Р°.");
+    alert("Сначала выбери скриншот матча.");
     return;
   }
 
@@ -254,10 +254,10 @@ analyzeButton.addEventListener("click", async () => {
   formData.append("file", file);
 
   analyzeButton.disabled = true;
-  analyzeButton.textContent = "РђРЅР°Р»РёР·РёСЂСѓРµРј СЃРѕР±С‹С‚РёРµ...";
+  analyzeButton.textContent = "Анализируем событие...";
   placeholder.style.display = "block";
   placeholder.style.whiteSpace = "pre-wrap";
-  placeholder.textContent = "вЏі SPORTS AI Р°РЅР°Р»РёР·РёСЂСѓРµС‚ РёР·РѕР±СЂР°Р¶РµРЅРёРµ...";
+  placeholder.textContent = "⏳ SPORTS AI анализирует изображение...";
 
   try {
     const response = await fetch(`${API_URL}/analyze`, {
@@ -269,18 +269,18 @@ analyzeButton.addEventListener("click", async () => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.detail || "РћС€РёР±РєР° Р°РЅР°Р»РёР·Р°");
+      throw new Error(data.detail || "Ошибка анализа");
     }
 
-    placeholder.textContent = data.result || "РџСѓСЃС‚РѕР№ РѕС‚РІРµС‚ API";
+    placeholder.textContent = data.result || "Пустой ответ API";
     if (data.access) renderAccess(data.access);
     resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
 
   } catch (error) {
-    placeholder.textContent = "РќРµ СѓРґР°Р»РѕСЃСЊ РІС‹РїРѕР»РЅРёС‚СЊ Р°РЅР°Р»РёР·: " + error.message;
+    placeholder.textContent = "Не удалось выполнить анализ: " + error.message;
   } finally {
     await loadAccess();
-    analyzeButton.textContent = "вЊ• РџСЂРѕР°РЅР°Р»РёР·РёСЂРѕРІР°С‚СЊ СЃРѕР±С‹С‚РёРµ";
+    analyzeButton.textContent = "⌕ Проанализировать событие";
   }
 });
     loadAccess();
