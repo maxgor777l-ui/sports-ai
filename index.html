@@ -206,7 +206,7 @@
 
         renderAccess(data);
       } catch (error) {
-        accessCount.textContent = "Ошибка: " + (error.message || "неизвестная ошибка");
+        accessCount.textContent = "Ошибка: " + (error.message || "неизвестная ошибка") + " | SDK: " + (!!tg) + " | initData: " + (!!initData) + " | длина: " + initData.length;
         accessMessage.textContent = "Check that the Sports AI server is running.";
         analyzeButton.disabled = true;
       }
