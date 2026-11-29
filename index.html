@@ -154,7 +154,9 @@
     const analyzeButton = document.getElementById("analyze");
 
     const API_URL = "https://includes-deborah-molecules-solved.trycloudflare.com";
-    const initData = tg?.initData || ""; console.log("Telegram SDK:", !!tg, "initData present:", !!initData, "initData length:", initData.length);
+    function getInitData() {
+      return window.Telegram?.WebApp?.initData || "";
+    }
 
     const accessCount = document.getElementById("accessCount");
     const accessBar = document.getElementById("accessBar");
@@ -187,6 +189,9 @@
     }
 
     async function loadAccess() {
+      const initData = getInitData();
+      console.log("Telegram SDK:", !!window.Telegram?.WebApp, "initData present:", !!initData, "length:", initData.length);
+
       if (!initData) {
         accessCount.textContent = "Откройте приложение через Telegram";
         accessMessage.textContent = "Необходима проверка аккаунта Telegram.";
@@ -247,6 +252,13 @@ analyzeButton.addEventListener("click", async () => {
 
   if (!file) {
     alert("Сначала выбери скриншот матча.");
+    return;
+  }
+
+  const initData = getInitData();
+  if (!initData) {
+    placeholder.style.display = "block";
+    placeholder.textContent = "?? ??????? ???????? ?????? Telegram. ?????? ? ?????? ?????? Mini App ????? ???? ????.";
     return;
   }
 
