@@ -161,6 +161,7 @@
     const accessCount = document.getElementById("accessCount");
     const accessBar = document.getElementById("accessBar");
     const accessMessage = document.getElementById("accessMessage");
+    accessMessage.classList.remove("hidden");
 
     function renderAccess(access) {
       const limit = Number(access.free_limit || 10);
