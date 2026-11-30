@@ -190,11 +190,16 @@
 
     async function loadAccess() {
       const initData = getInitData();
-      console.log("Telegram SDK:", !!window.Telegram?.WebApp, "initData present:", !!initData, "length:", initData.length);
+
+      console.log(
+        "Telegram SDK:", !!window.Telegram?.WebApp,
+        "initData present:", !!initData,
+        "length:", initData.length
+      );
 
       if (!initData) {
-        accessCount.textContent = "Откройте приложение через Telegram";
-        accessMessage.textContent = "Необходима проверка аккаунта Telegram.";
+        accessCount.textContent = "Telegram authorization missing";
+        accessMessage.textContent = "Telegram did not provide initData. Open the Mini App using its Telegram button.";
         analyzeButton.disabled = true;
         return;
       }
@@ -203,16 +208,18 @@
         const response = await fetch(`${API_URL}/status`, {
           headers: { "X-Telegram-Init-Data": initData }
         });
+
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.detail || "Status request failed");
+          throw new Error("HTTP " + response.status + ": " + (data.detail || "Status request failed"));
         }
 
         renderAccess(data);
       } catch (error) {
-        accessCount.textContent = "Откройте приложение через Telegram";
-        accessMessage.textContent = "Необходима проверка аккаунта Telegram.";
+        console.error("loadAccess failed:", error);
+        accessCount.textContent = "Access check failed";
+        accessMessage.textContent = "API error: " + (error?.message || String(error));
         analyzeButton.disabled = true;
       }
     }
