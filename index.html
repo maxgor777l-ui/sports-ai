@@ -87,7 +87,7 @@
     .hidden { display:none !important; }
     .access-footer { margin-bottom:8px; color:var(--muted); font-size:11px; }
     .access-footer .access-count { font-size:11px; font-weight:500; margin:0; }
-    .access-footer .access-message, .access-footer .access-bar { display:none; }
+    .access-footer .access-message, .access-footer .access-bar { display:block; }
     footer { text-align:center; color:#64758e; font-size:11px; padding:8px 15px 16px; }
     @media (max-width:360px) {
       body { padding:16px 11px 28px; }
@@ -190,6 +190,22 @@
     }
 
     async function loadAccess() {
+      accessCount.textContent = "Checking API...";
+      accessMessage.textContent = "Testing API connection.";
+
+      try {
+        const health = await fetch(`${API_URL}/health`, { method: "GET" });
+        const healthText = await health.text();
+        console.log("HEALTH:", health.status, healthText);
+        accessCount.textContent = "API available: HTTP " + health.status;
+        accessMessage.textContent = healthText;
+      } catch (error) {
+        console.error("HEALTH CHECK FAILED:", error);
+        accessCount.textContent = "API connection failed";
+        accessMessage.textContent = error?.message || String(error);
+        analyzeButton.disabled = true;
+        return;
+      }
       const initData = getInitData();
 
       console.log(
