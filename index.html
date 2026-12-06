@@ -85,9 +85,72 @@
     .access-count { font-size:20px; font-weight:900; margin:8px 0; }
     .access-message { color:var(--muted); font-size:12px; line-height:1.5; margin:9px 0 0; }
     .hidden { display:none !important; }
+
+.analysis-match {
+  background: #111d2c;
+  border: 1px solid #293b52;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 14px;
+}
+.analysis-label {
+  color: #8fa7c3;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.analysis-value {
+  color: #f3f7fc;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+.analysis-pick {
+  background: linear-gradient(135deg, #123b38, #173044);
+  border: 1px solid #237b68;
+  border-radius: 15px;
+  padding: 16px;
+  margin-top: 12px;
+}
+.analysis-pick-title {
+  color: #ffffff;
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 900;
+  margin-top: 7px;
+}
+.analysis-text-card {
+  background: #111d2c;
+  border: 1px solid #293b52;
+  border-radius: 14px;
+  padding: 13px;
+  margin-top: 10px;
+}
+.analysis-risk {
+  background: #332b20;
+  border: 1px solid #66502c;
+  color: #f4d99e;
+  border-radius: 12px;
+  padding: 13px;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.analysis-skip {
+  background: #302719;
+  border: 1px solid #80632e;
+  color: #f5d99e;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
     .access-footer { margin-bottom:8px; color:var(--muted); font-size:11px; }
     .access-footer .access-count { font-size:11px; font-weight:500; margin:0; }
-    .access-footer .access-message, .access-footer .access-bar { display:block; }
+    .access-footer .access-message, .access-footer .access-bar { display:none; }
     footer { text-align:center; color:#64758e; font-size:11px; padding:8px 15px 16px; }
     @media (max-width:360px) {
       body { padding:16px 11px 28px; }
@@ -104,13 +167,13 @@
       <div class="subtitle">Умный анализ спортивных событий</div>
     </header>
 
-    
+
 
     <section class="card" id="uploadCard">
       <h2>📸 Загрузка события</h2>
       <label class="upload" for="photo">
         <div class="upload-icon">☁️</div>
-        <img id="photoPreview" class="upload-preview" alt="Предпросмотр загруженного изображения">
+      <img id="photoPreview" class="upload-preview" alt="Предварительный просмотр изображения">
         <strong>Выбери скриншот матча</strong>
         <p>Или сделай новое фото</p>
         <div id="fileName"></div>
@@ -120,7 +183,7 @@
     </section>
 
     <section class="card">
-      <div class="section-title">🎯 ВОЗМОЖНОСТИ SPORTS AI</div>
+      <div class="section-title">📊 РЕЗУЛЬТАТ АНАЛИЗА</div>
       <div class="feature">🏟️ Распознавание разных видов спорта</div>
       <div class="feature">📊 Анализ статистики и формы команд</div>
       <div class="feature">🧠 Сравнение доступных игровых рынков</div>
@@ -129,9 +192,9 @@
     </section>
 
     <section class="card" id="resultCard">
-      <div class="section-title">📈 РЕЗУЛЬТАТ АНАЛИЗА</div>
-      <p id="placeholder" class="muted">Загрузи скриншот или нажми «Посмотреть пример результата».</p>
-
+      <div class="section-title">📊 РЕЗУЛЬТАТ АНАЛИЗА</div>
+      <p id="placeholder" class="muted">Загрузите изображение события для анализа.</p>
+      <div id="analysisResult" class="hidden"></div>
     </section>
 
     <footer>
@@ -140,7 +203,7 @@
         <div id="accessBar" class="hidden"></div>
         <p id="accessMessage" class="hidden"></p>
       </div>
-      SPORTS AI • Умный анализ спортивных событий
+      SPORTS AI • Анализ спортивных событий
     </footer>
   </main>
 
@@ -154,14 +217,11 @@
     const analyzeButton = document.getElementById("analyze");
 
     const API_URL = "https://mysports-ai.duckdns.org";
-    function getInitData() {
-      return window.Telegram?.WebApp?.initData || "";
-    }
+    const initData = tg?.initData || ""; console.log("Telegram SDK:", !!tg, "initData present:", !!initData, "initData length:", initData.length);
 
     const accessCount = document.getElementById("accessCount");
     const accessBar = document.getElementById("accessBar");
     const accessMessage = document.getElementById("accessMessage");
-    accessMessage.classList.remove("hidden");
 
     function renderAccess(access) {
       const limit = Number(access.free_limit || 10);
@@ -170,53 +230,33 @@
       const status = access.status;
 
       if (status === "pro") {
-        accessCount.textContent = "Доступ PRO активен";
-        accessMessage.textContent = "Полный доступ к анализу активен.";
+        accessCount.textContent = "SPORTS AI PRO";
+        accessMessage.textContent = "PRO subscription active.";
       } else if (status === "registration_required") {
-        accessCount.textContent = "Требуется регистрация";
-        accessMessage.textContent = "Зарегистрируйтесь через кнопку в Telegram-боте.";
+        accessCount.textContent = "Registration required";
+        accessMessage.textContent = "Complete partner registration to unlock analysis.";
+      } else if (status === "deposit_required") {
+        accessCount.textContent = "First deposit confirmation required";
+        accessMessage.textContent = "Confirm your first deposit to unlock AI analysis.";
       } else if (status === "subscription_required") {
-        accessCount.textContent = "Бесплатные попытки закончились: " + limit + " из " + limit;
-        accessMessage.textContent = "Для продолжения необходим платный доступ.";
+        accessCount.textContent = "Free analyses used: " + limit + "/" + limit;
+        accessMessage.textContent = "Subscribe to SPORTS AI PRO to continue.";
       } else {
-        accessCount.textContent = "Осталось " + remaining + " из " + limit + " попыток";
-        accessMessage.textContent = "Счётчик бесплатных попыток.";
+        accessCount.textContent = "Free analyses remaining: " + remaining + "/" + limit;
+        accessMessage.textContent = "Your free analysis counter.";
       }
 
       accessBar.style.width = (status === "pro" ? 100 : remaining / limit * 100) + "%";
       analyzeButton.disabled =
         status === "registration_required" ||
+        status === "deposit_required" ||
         status === "subscription_required";
     }
 
     async function loadAccess() {
-      accessCount.textContent = "Checking API...";
-      accessMessage.textContent = "Testing API connection.";
-
-      try {
-        const health = await fetch(`${API_URL}/health`, { method: "GET" });
-        const healthText = await health.text();
-        console.log("HEALTH:", health.status, healthText);
-        accessCount.textContent = "API available: HTTP " + health.status;
-        accessMessage.textContent = healthText;
-      } catch (error) {
-        console.error("HEALTH CHECK FAILED:", error);
-        accessCount.textContent = "API connection failed";
-        accessMessage.textContent = error?.message || String(error);
-        analyzeButton.disabled = true;
-        return;
-      }
-      const initData = getInitData();
-
-      console.log(
-        "Telegram SDK:", !!window.Telegram?.WebApp,
-        "initData present:", !!initData,
-        "length:", initData.length
-      );
-
       if (!initData) {
-        accessCount.textContent = "Telegram authorization missing";
-        accessMessage.textContent = "Telegram did not provide initData. Open the Mini App using its Telegram button.";
+        accessCount.textContent = "Open through Telegram";
+        accessMessage.textContent = "Telegram account verification is required.";
         analyzeButton.disabled = true;
         return;
       }
@@ -225,18 +265,16 @@
         const response = await fetch(`${API_URL}/status`, {
           headers: { "X-Telegram-Init-Data": initData }
         });
-
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error("HTTP " + response.status + ": " + (data.detail || "Status request failed"));
+          throw new Error(data.detail || "Status request failed");
         }
 
         renderAccess(data);
       } catch (error) {
-        console.error("loadAccess failed:", error);
-        accessCount.textContent = "Access check failed";
-        accessMessage.textContent = "API error: " + (error?.message || String(error));
+        accessCount.textContent = "Ошибка: " + (error.message || "неизвестная ошибка") + " | SDK: " + (!!tg) + " | initData: " + (!!initData) + " | длина: " + initData.length;
+        accessMessage.textContent = "Check that the Sports AI server is running.";
         analyzeButton.disabled = true;
       }
     }
@@ -271,18 +309,80 @@
     const placeholder = document.getElementById("placeholder");
 const resultCard = document.getElementById("resultCard");
 
+
+function renderAnalysis(a) {
+  const container = document.getElementById("analysisResult");
+  const placeholder = document.getElementById("placeholder");
+
+  const value = (v, fallback = "Не указано") =>
+    typeof v === "string" && v.trim() ? v.trim() : fallback;
+
+  const card = (label, content, className = "analysis-text-card") => {
+    const wrap = document.createElement("div");
+    wrap.className = className;
+
+    const heading = document.createElement("div");
+    heading.className = "analysis-label";
+    heading.textContent = label;
+
+    const body = document.createElement("div");
+    body.className = "analysis-value";
+    body.textContent = content;
+
+    wrap.append(heading, body);
+    return wrap;
+  };
+
+  container.replaceChildren();
+  placeholder.style.display = "none";
+  container.classList.remove("hidden");
+
+  const match = [a.sport, a.tournament, a.teams]
+    .filter(v => typeof v === "string" && v.trim())
+    .join(" \u2022 ");
+
+  if (match) container.append(card("Матч", match, "analysis-match"));
+
+  if (a.score_status) {
+    container.append(card("Счёт / статус", value(a.score_status)));
+  }
+
+  const pick = document.createElement("div");
+  pick.className = "analysis-pick";
+
+  const heading = document.createElement("div");
+  heading.className = "analysis-label";
+  heading.textContent = "Основной выбор";
+
+  const market = document.createElement("div");
+  market.className = "analysis-value";
+  market.textContent = value(a.market);
+
+  const selection = document.createElement("div");
+  selection.className = "analysis-pick-title";
+  selection.textContent = value(a.selection);
+
+  pick.append(heading, market, selection);
+  container.append(pick);
+
+  if (a.analysis) {
+    container.append(card("Анализ", value(a.analysis)));
+  }
+
+  if (a.risk) {
+    container.append(card("Оценка риска", value(a.risk), "analysis-risk"));
+  }
+
+  if (a.conclusion) {
+    container.append(card("Итоговая рекомендация", value(a.conclusion)));
+  }
+}
+
 analyzeButton.addEventListener("click", async () => {
   const file = photo.files?.[0];
 
   if (!file) {
     alert("Сначала выбери скриншот матча.");
-    return;
-  }
-
-  const initData = getInitData();
-  if (!initData) {
-    placeholder.style.display = "block";
-    placeholder.textContent = "?? ??????? ???????? ?????? Telegram. ?????? ? ?????? ?????? Mini App ????? ???? ????.";
     return;
   }
 
@@ -294,6 +394,8 @@ analyzeButton.addEventListener("click", async () => {
   placeholder.style.display = "block";
   placeholder.style.whiteSpace = "pre-wrap";
   placeholder.textContent = "⏳ SPORTS AI анализирует изображение...";
+  document.getElementById("analysisResult").classList.add("hidden");
+  document.getElementById("analysisResult").replaceChildren();
 
   try {
     const response = await fetch(`${API_URL}/analyze`, {
@@ -308,7 +410,12 @@ analyzeButton.addEventListener("click", async () => {
       throw new Error(data.detail || "Ошибка анализа");
     }
 
-    placeholder.textContent = data.result || "Пустой ответ API";
+    if (data.analysis) {
+      renderAnalysis(data.analysis);
+    } else {
+      placeholder.style.display = "block";
+      placeholder.textContent = "Analysis data is missing.";
+    }
     if (data.access) renderAccess(data.access);
     resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -323,4 +430,3 @@ analyzeButton.addEventListener("click", async () => {
   </script>
 </body>
 </html>
-
