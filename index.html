@@ -175,7 +175,7 @@
         <div class="upload-icon">☁️</div>
       <img id="photoPreview" class="upload-preview" alt="Предварительный просмотр изображения">
         <strong>Выбери скриншот матча</strong>
-        <p>Пока что работают только скриншоты. Фотографии с камеры временно не поддерживаются.</p>
+        <p>Загрузи готовый скриншот матча</p>
         <div id="fileName"></div>
       </label>
       <input id="photo" type="file" accept="image/*">
@@ -224,9 +224,17 @@
     const accessMessage = document.getElementById("accessMessage");
 
     function renderAccess(access) {
-      const limit = Number(access.free_limit || 10);
-      const used = Number(access.free_used || 0);
-      const remaining = Math.max(0, limit - used);
+      const limit = Number(access.free_limit ?? 5);
+      const used = Number(access.free_used ?? 0);
+      const freeRemaining = Math.max(
+        0,
+        Number(access.free_remaining ?? (limit - used))
+      );
+      const bonusRemaining = Math.max(0, Number(access.bonus_attempts ?? 0));
+      const totalRemaining = Math.max(
+        0,
+        Number(access.total_remaining ?? (freeRemaining + bonusRemaining))
+      );
       const status = access.status;
 
       if (status === "pro") {
@@ -234,22 +242,25 @@
         accessMessage.textContent = "PRO subscription active.";
       } else if (status === "registration_required") {
         accessCount.textContent = "Registration required";
-        accessMessage.textContent = "Complete partner registration to unlock analysis.";
-      } else if (status === "deposit_required") {
-        accessCount.textContent = "First deposit confirmation required";
-        accessMessage.textContent = "Confirm your first deposit to unlock AI analysis.";
+        accessMessage.textContent = "Complete registration to unlock analysis.";
       } else if (status === "subscription_required") {
-        accessCount.textContent = "Free analyses used: " + limit + "/" + limit;
-        accessMessage.textContent = "Subscribe to SPORTS AI PRO to continue.";
+        accessCount.textContent = "Analyses remaining: 0";
+        accessMessage.textContent = "Free attempts used. Contact support for access.";
       } else {
-        accessCount.textContent = "Free analyses remaining: " + remaining + "/" + limit;
-        accessMessage.textContent = "Your free analysis counter.";
+        accessCount.textContent =
+          "Total remaining: " + totalRemaining +
+          " | Free: " + freeRemaining +
+          " | Bonus: " + bonusRemaining;
+        accessMessage.textContent =
+          "Free attempts: " + freeRemaining + "/" + limit +
+          ". Bonus attempts: " + bonusRemaining + ".";
       }
 
-      accessBar.style.width = (status === "pro" ? 100 : remaining / limit * 100) + "%";
+      accessBar.style.width =
+        (status === "pro" ? 100 : Math.min(100, totalRemaining / Math.max(1, limit) * 100)) + "%";
+
       analyzeButton.disabled =
         status === "registration_required" ||
-        status === "deposit_required" ||
         status === "subscription_required";
     }
 
