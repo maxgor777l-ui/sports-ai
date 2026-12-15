@@ -12,7 +12,7 @@ footer{background:#101e30;gap:0;padding:4px;border-top:1px solid var(--l)}footer
 .card{padding:15px;border:1px solid var(--l);border-radius:18px;background:linear-gradient(130deg,#17283c,#111e30);margin:12px 0}.score{background:radial-gradient(ellipse at 50% 140%,#18706c,transparent 65%),linear-gradient(135deg,#173859,#122336);text-align:center}.score .row>*{flex:1}.score b{font-size:24px}.shield{display:grid;place-items:center;width:47px;height:52px;margin:12px auto 6px;background:linear-gradient(120deg,#ffffff33,transparent),var(--c);color:white;clip-path:polygon(0 0,100% 0,94% 70%,50% 100%,6% 70%);font:bold italic 16px Arial;box-shadow:inset 0 3px #ffffff90}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid button{font-size:13px;padding:11px 4px}.meter{height:6px;border-radius:6px;overflow:hidden;background:#31465a;margin:9px 0 13px}.meter div{background:var(--g);height:100%;border-radius:6px}.mini{font-size:12px;padding:5px 9px;width:auto;white-space:nowrap;margin:0}.warn{color:#ffd37c}.num{font-size:26px;font-weight:750}.file{border:1px dashed #45b895;background:#12332f;color:var(--g)}img{width:100%;border-radius:13px;max-height:230px;object-fit:contain}textarea{resize:vertical;min-height:90px}label{display:block;color:#b1c6dc;font-size:13px;margin:8px 0}input[type=checkbox]{width:auto;accent-color:var(--g)}.loading{margin:60px auto;width:64px;height:64px;border:5px solid #254460;border-top-color:var(--g);border-radius:100%;animation:turn .8s infinite linear}@keyframes turn{to{transform:rotate(360deg)}}#toast{position:absolute;bottom:80px;left:5%;width:90%;padding:14px;border:1px solid #328772;background:#113d36;border-radius:15px;color:white;text-align:center;box-shadow:0 6px 25px #0008;z-index:3}#mobile{display:none}aside:last-child{padding:18px 0}aside p{font-size:14px}a{color:var(--b)}.wrap{overflow-wrap:anywhere}
 .pad .file{background:var(--g);color:#08241c;border:none}.chat #view{background:radial-gradient(ellipse at 90% 30%,#234462,#0d2136 86%)}.chat article>button:not(.primary){background:#193952;border-color:#31536d;color:#eef8ff}.chat article>button.primary{background:#45aff5;color:#061827}.bubble{background:#152c43;border-radius:20px 20px 20px 5px;padding:13px 15px;margin-bottom:9px}.bubble .hero{margin:-7px -9px 14px}.bubble p:last-child{margin:0}.game{display:flex;align-items:center;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--l);border-radius:0;padding:13px 0;gap:14px}.game b{color:#8ecfff}.game span{flex:1}.game small{display:block;font-weight:400}.game i{color:var(--g);font-size:22px}.pad{padding:24px 18px;text-align:center}.pad svg{width:53px;margin-bottom:10px;color:var(--g)}details{margin:13px 0}summary{cursor:pointer;color:var(--b);font-weight:600}.chat .score{margin:4px 0 12px}[hidden]{display:none!important}.phone{margin:auto;max-width:540px;height:100vh;height:100dvh;border:none;border-radius:0}footer{padding-bottom:max(6px,env(safe-area-inset-bottom))}footer button{padding:10px 0}.sel.game{background:#113534}article{padding-bottom:14px}.pad svg{display:block;margin:auto auto 12px}.card{white-space:pre-line}.card.pad{white-space:normal}</style></head>
-<body><div class="phone"><header><div class="brand">SPORTS <i>AI</i></div><small>Аналитика матчей</small></header><div id="view" class="wrap" aria-live="polite"></div><footer hidden id="nav"><button data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 L12 3 21 10 V21 H15 V14 H9 V21 H3 Z"/></svg>Анализ</button><button data-act="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12 A9 9 0 1 0 6 5 L3 8 M3 3 V8 H8 M12 7 V12 L16 14"/></svg>История</button><button data-act="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 8 A4 4 0 1 1 8 8 A4 4 0 1 1 16 8 M4 21 Q4 15 12 15 Q20 15 20 21"/></svg>Профиль</button></footer></div><script>
+<body><div class="phone"><header><div class="brand">SPORTS <i>AI</i></div><small>Аналитика матчей</small></header><div id="view" class="wrap" aria-live="polite"></div><footer hidden id="nav"><button data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 L12 3 21 10 V21 H15 V14 H9 V21 H3 Z"/></svg>Анализ</button><button data-act="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12 A9 9 0 1 0 6 5 L3 8 M3 3 V8 H8 M12 7 V12 L16 14"/></svg>История</button><button data-act="plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6 L8 11 12 4 16 11 21 6 19 18 H5 Z M6 21 H18"/></svg>Тарифы</button><button data-act="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 8 A4 4 0 1 1 8 8 A4 4 0 1 1 16 8 M4 21 Q4 15 12 15 Q20 15 20 21"/></svg>Профиль</button></footer></div><script>
 'use strict';
 const tg=window.Telegram?.WebApp,api='https://mysports-ai.duckdns.org',bot='https://t.me/MySports_AI_bot';
 const $=id=>document.getElementById(id);
@@ -46,12 +46,37 @@ async function request(path,form){
 function denied(reason){
  display(card('<h2>Открыть Sports AI</h2><p>'+esc(reason)+'</p>'+button('Перейти в Telegram','bot','primary')+button('Проверить доступ','reload')+support()))
 }
+function plans(){
+ const paid=pro();
+ return '<h2>Тарифы</h2><p>Выбери подходящий формат анализа.</p>'+
+ card(row('<strong>Бесплатный</strong>',paid?'':'<em>Текущий</em>')+'<h1>0 $</h1><p>5 разборов после регистрации<br>История и избранное</p>'+(!paid?row('Осталось с бонусами',remaining()):''))+
+ [['Lite',17,10],['PRO',50,30]].map(([label,price,days])=>{
+ const active=paid&&(account.tariff||'PRO')===label;
+ return card(row('<strong>SPORTS AI '+label+'</strong>',active?'<em>Активен</em>':'')+'<h1>'+price+' $ <small>за '+days+' дней</small></h1><p>Безлимитные разборы без списания попыток</p>'+(active&&account.pro_expires_at?'<p>До '+new Date(account.pro_expires_at).toLocaleDateString('ru')+'</p>':'')+button((active?'Продлить ':'Подключить ')+label,'buy',label==='Lite'?'primary':'blue'),label==='Lite'?'score':'')
+ }).join('')+
+ '<small>Кнопка откроет чат. Автоматического списания нет.</small>'
+}
+let demoIndex=0;
+function preview(){
+ const examples=account.examples;
+ if(!examples?.length)return display(card('<h2>Пример уже просмотрен</h2><p>Вернись в бот, чтобы подтвердить регистрацию и открыть разбор своих матчей.</p>'+button('Вернуться в бот','close','primary')));
+ const [title,pick,why]=examples[demoIndex];
+ display(row('<span class="tag">Пример анализа</span>',(demoIndex+1)+' / '+examples.length)+
+ card('<small>ФУТБОЛ · ДО МАТЧА</small><h2 style="margin:22px 0">'+esc(title)+'</h2><small>Условная встреча</small>','score')+
+ card('<small>Прогноз</small><h2>'+esc(pick)+'</h2><h3>Почему такой выбор</h3><p>'+esc(why)+'</p><strong class="warn">Средний риск</strong><p class="small">Составы могут измениться. AI может ошибаться.</p>')+
+ '<p>После подтверждения регистрации у партнёра 1win доступны 5 разборов. Депозит не нужен.</p>'+
+ button('Вернуться в бот','close','primary')+(examples.length>1?button('Другой пример','nextdemo','flat'):''))
+}
+
+
 async function boot(){
  if(!tg?.initData)return denied('Запусти приложение из чата с ботом.');
  if(busy)return;busy=true;
  display('<div class="loading"></div><center>Проверяем доступ…</center>');
  try{
- account=await request('/status');
+ const sample=new URLSearchParams(location.search).get('preview')==='1';
+ account=await request(sample?'/status?preview=1':'/status');
+ if(sample && account.examples)return preview();
  if(!['free','subscription_required','pro'].includes(account.status))return denied('Подтверди регистрацию в боте.');
  key='sports21:'+JSON.parse(new URLSearchParams(tg.initData).get('user')||'{}').id;
  if(!/^sports21:\d+$/.test(key))return denied('Открой приложение заново в Telegram.');
@@ -64,8 +89,8 @@ async function boot(){
 function fixtures(){return (account.matches||[]).filter(m=>Date.parse(m.start)>Date.now())}
 function home(){
  let list=fixtures();
- return row('<strong>Анализ матча</strong>','<em>'+(pro()?'PRO':'Осталось · '+remaining())+'</em>')+
- (!pro()&&!remaining()?card('<h2>Попытки закончились</h2>'+button('Посмотреть PRO','profile','primary')+button('Обновить баланс','reload')):
+ return row('<strong>Анализ матча</strong>','<em>'+(pro()?esc(account.tariff||'PRO'):'Осталось · '+remaining())+'</em>')+
+ (!pro()&&!remaining()?card('<h2>Попытки закончились</h2>'+button('Тарифы','plans','primary')+button('Обновить баланс','reload')):
  card('<svg viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="40" height="36" rx="9"/><circle cx="16" cy="17" r="4"/><path d="M5 34L16 25L24 31L33 21L44 33"/></svg><h2>Загрузи скриншот</h2><p class="small">На нём должны быть видны обе команды. Скрывай личные данные.</p><label class="file primary">Выбрать скриншот<input id="picker" hidden type="file" accept="image/png,image/jpeg,image/webp"></label>','pad')+
  (list.length?'<h3>Матчи дня</h3>'+list.map(m=>'<button class="game" data-act="match:'+Number(m.id)+'"><b>'+new Date(m.start).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'</b><span>'+esc(m.name)+'<small>'+esc(m.league)+'</small></span><i>›</i></button>').join(''):''))
  +'<p id="notice" role="status" class="small">Поддерживаются готовые скриншоты JPG, PNG и WebP до 10 МБ.</p>';
@@ -88,14 +113,14 @@ function duel(){
  return '<h2>Ты против AI</h2><p>Угадай исход вымышленного матча. Без ставок и списания попыток.</p>'+card('<h3>'+n+'</h3>'+(answer===undefined?choices.map((x,i)=>button(x,'guess:'+i)).join(''):'<h2>'+score+'</h2><p>Твой ответ — '+choices[answer]+'<br>AI — '+choices[pick]+'</p><em>'+(answer===win?'Верно!':'Мимо')+' · AI '+(pick===win?'угадал':'ошибся')+'</em>'+button('Дальше','next','primary')))+button('К профилю','profile')
 }
 function profile(){
- return '<h2>Профиль</h2>'+card(row('Доступ',pro()?'PRO':'Бесплатный')+(pro()&&account.pro_expires_at?row('До',new Date(account.pro_expires_at).toLocaleDateString('ru')):'')+row('Попытки',pro()?'PRO':remaining())+row('Бонусных',Number(account.bonus_attempts||0)))+button('Обновить баланс','reload','flat')+
- '<details><summary>Подписка PRO</summary>'+card('<h3>50 $ в месяц</h3>Подключение вручную через администратора.'+button('Связаться с администратором','buy','primary'))+'</details>'+
+ return '<h2>Профиль</h2>'+card(row('Доступ',pro()?esc(account.tariff||'PRO'):'Бесплатный')+(pro()&&account.pro_expires_at?row('До',new Date(account.pro_expires_at).toLocaleDateString('ru')):'')+row('Попытки',pro()?esc(account.tariff||'PRO'):remaining())+row('Бонусных',Number(account.bonus_attempts||0)))+button('Обновить баланс','reload','flat')+
+ button('Тарифы','plans')+
  (account.invite?button('Пригласить друга','invite'):'')+button('Ты против AI','duel')+(Array.isArray(account.matches)?'<details><summary>Любимые команды</summary><label>Подсветить в матчах дня через запятую<input id="teams" maxlength="160" value="'+esc(data.teams)+'"></label>'+button('Сохранить','teams')+'</details>':'')+support()+'<small id="notice"></small>'
 }
 function release(){if(url)URL.revokeObjectURL(url);url=file=fixture=null}
 function render(k){
  page=k; loadId++; if(k!=='review')release();
- display(({home,review,history:historyView,result,profile,duel})[k](),k==='review'?'home':k==='result'?'history':k==='duel'?'profile':k);
+ display(({home,review,history:historyView,result,profile,duel,plans})[k](),k==='review'?'home':k==='result'?'history':k==='duel'?'profile':k);
  if(k==='home')document.querySelectorAll('.game').forEach(b=>{if(data.teams.toLowerCase().split(',').some(t=>t.trim()&&b.textContent.toLowerCase().includes(t.trim())))b.classList.add('sel')})
 }
 function note(msg){if($('notice'))$('notice').textContent=msg}
@@ -125,10 +150,12 @@ async function analyze(){
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-act]');if(!b||busy)return;
  const [k,v]=b.dataset.act.split(':');
+ if(k==='close'){tg.close();return}
+ if(k==='nextdemo'){demoIndex=(demoIndex+1)%account.examples.length;return preview()}
  if(k==='reload')return boot();
  if(k==='bot')return link(bot+'?start=app');
  if(k==='support')return link('https://t.me/podderzka24');
- if(k==='buy')return link('https://t.me/pprn_dima');
+ if(k==='buy')return link('https://t.me/podderzka24');
  if(k==='invite'&&account.invite)return link('https://t.me/share/url?url='+encodeURIComponent(bot+'?start=ref_'+account.invite));
  if(k==='match'){fixture=fixtures().find(a=>a.id===+v);return fixture?render('review'):boot()}
  if(k==='run')return analyze();
@@ -140,7 +167,7 @@ document.addEventListener('click',async e=>{
  if(k==='teams'){data.teams=$('teams').value;return note(store()?'Сохранено':'Сохранение недоступно')}
  if(k==='guess'){data.answers[question]=+v;store();return render('duel')}
  if(k==='next'){question=(question+1)%quiz.length;return render('duel')}
- if(['home','history','profile','duel'].includes(k))render(k)
+ if(['home','history','profile','duel','plans'].includes(k))render(k)
 });
 tg?.ready();tg?.expand();boot();
 </script></body></html>
