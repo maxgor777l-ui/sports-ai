@@ -69,7 +69,7 @@ function denied(reason){
 function plans(){
  const paid=pro();
  return '<h2>Тарифы</h2><p>Выбери подходящий формат анализа.</p>'+
- card(row('<strong>Бесплатный</strong>',paid?'':'<em>Текущий</em>')+'<h1>0 $</h1><p>5 разборов после регистрации<br>История и избранное</p>'+(!paid?row('Осталось с бонусами',remaining()):''))+
+ card(row('<strong>Бесплатный</strong>',paid?'':'<em>Текущий</em>')+'<h1>0 $</h1><p>5 разборов после регистрации<br>+10 попыток за первый подтверждённый депозит<br>История и избранное</p>'+(!paid?row('Осталось с бонусами',remaining()):''))+
  [['Lite',17,10],['PRO',50,30]].map(([label,price,days])=>{
  const active=paid&&(account.tariff||'PRO')===label;
  return card(row('<strong>SPORTS AI '+label+'</strong>',active?'<em>Активен</em>':'')+'<h1>'+price+' $ <small>за '+days+' дней</small></h1><p>Безлимитные разборы без списания попыток</p>'+(active&&account.pro_expires_at?'<p>До '+new Date(account.pro_expires_at).toLocaleDateString('ru')+'</p>':'')+button((active?'Продлить ':'Подключить ')+label,'buy',label==='Lite'?'primary':'blue'),label==='Lite'?'score':'')
@@ -84,7 +84,7 @@ function preview(){
  display(row('<span class="tag">Пример анализа</span>',(demoIndex+1)+' / '+examples.length)+
  card('<small>ФУТБОЛ · ДО МАТЧА</small><h2 style="margin:22px 0">'+esc(title)+'</h2><small>Условная встреча</small>','score')+
  card('<small>Прогноз</small><h2>'+esc(pick)+'</h2><h3>Почему такой выбор</h3><p>'+esc(why)+'</p><strong class="warn">Средний риск</strong><p class="small">Составы могут измениться. AI может ошибаться.</p>')+
- '<p>После подтверждения регистрации у партнёра 1win доступны 5 разборов. Депозит не нужен.</p>'+
+ '<p>После подтверждения регистрации у партнёра 1win доступны 5 разборов. За первый подтверждённый депозит — +10 попыток.</p>'+
  button('Вернуться в бот','close','primary')+(examples.length>1?button('Другой пример','nextdemo','flat'):''))
 }
 
@@ -183,10 +183,10 @@ function bonus(){
  if(!account.invite)return card('Не удалось получить ссылку. '+button('Повторить','reload'));
  let r=account.referral;
  let linkBox='<label for="refLink">Твоя личная ссылка</label><input id="refLink" readonly value="'+esc(myLink())+'"><div class="grid">'+button('Копировать','copyref')+button('Поделиться','sendref','primary')+'</div><div class="small" role="status" id="notice"></div>';
- if(!r)return backRef()+linkBox+card('За подтверждённую регистрацию друга по ссылке — 5 разборов. Пополнение не требуется.')+button('Обновить','sync');
+ if(!r)return backRef()+linkBox+card('За подтверждённую регистрацию друга по ссылке — 5 разборов. За первый подтверждённый депозит друг получит +10 попыток.')+button('Обновить','sync');
  const n=Number(r.approved),next=nextReward(n),pct=Math.min(100,n*100/(next?next[0]:25));
  return backRef()+
- '<div class="reward">'+gift+'<h2>'+(r.days_mode?'+1 день PRO':'+5 разборов')+' за друга</h2><p>Друг открывает бота по ссылке, нажимает «Старт» и подтверждает новую регистрацию у партнёра 1win. Ему — 5 стартовых разборов. Депозит не нужен.</p></div>'+
+ '<div class="reward">'+gift+'<h2>'+(r.days_mode?'+1 день PRO':'+5 разборов')+' за друга</h2><p>Друг открывает бота по ссылке, нажимает «Старт» и подтверждает новую регистрацию у партнёра 1win. Друг получит 5 стартовых разборов и ещё 10 попыток за первый подтверждённый депозит.</p></div>'+
  linkBox+
  card('<h3>Ещё +1 день PRO</h3><span>За первую оплаченную подписку Lite или PRO каждого приглашённого друга. Начислим после подтверждения оплаты администратором. Продления и подарки не учитываются.</span>','extra')+
  card(row('<strong>Мои приглашения</strong>',button('Обновить','sync','mini'))+row('Подтвердили',n)+row('В ожидании',Number(r.pending))+row('Купили подписку',Number(r.paid))+row('Начислено разборов','+'+Number(r.earned_attempts))+row('Начислено дней PRO','+'+Number(r.earned_days)))+
@@ -205,7 +205,7 @@ async function referralAction(k){
    return
  }
  if(k==='sendref'){
-   const text='Sports AI · 5 разборов матчей после новой регистрации у партнёра 1win. Депозит не нужен. За приглашение мне начислят бонус.';
+   const text='Sports AI · 5 разборов матчей после новой регистрации у партнёра 1win. За первый подтверждённый депозит — +10 попыток. За приглашение мне начислят бонус.';
    return link('https://t.me/share/url?url='+encodeURIComponent(myLink())+'&text='+encodeURIComponent(text))
  }
  busy=true;const y=$('view').scrollTop;
