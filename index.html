@@ -56,7 +56,7 @@ function link(uri){if(tg?.openTelegramLink)tg.openTelegramLink(uri);else locatio
 function remaining(){return Math.max(0,Number(account.total_remaining??(Number(account.free_remaining??Math.max(0,Number(account.free_limit??5)-Number(account.free_used??0)))+Number(account.bonus_attempts||0))))}
 function pro(){return account.status==='pro'}
 async function request(path,form){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),form?100000:15000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),form&&path==='/analyze'?100000:15000);
  try{
  const res=await fetch(api+path,{method:form?'POST':'GET',headers:{'X-Telegram-Init-Data':tg.initData},body:form,signal:controller.signal,cache:'no-store',redirect:'error'});
  const obj=await res.json().catch(()=>null);
@@ -92,6 +92,7 @@ function pending(){
  }else note('Если бот уже подтвердил регистрацию, а доступ не появился, напиши в поддержку.')
 }
 function resume(){
+ if(!document.hidden&&returningFromChannel)checkChannel();
  if(!document.hidden&&page==='pending'&&!busy){checks=0;boot(true)}
 }
 document.addEventListener('visibilitychange',resume);
@@ -217,6 +218,34 @@ function core(fast=false){return '<div class="orb"><canvas aria-label="Вращ�
 const gift='<svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 19V34H34V19M3 12H37V19H3ZM20 12V34M20 12C18 -4 1 4 11 11L20 12C22 -4 39 4 29 11Z"/></svg>';
 function myLink(){return bot+'?start=ref_'+encodeURIComponent(account.invite)}
 function nextReward(n){return [[5,'+10 разборов'],[10,'+3 дня PRO'],[25,'+10 дней PRO']].find(([goal])=>goal>n)}
+let checkingChannel=false,returningFromChannel=false;
+function channelCard(){
+ if(!account.channel_url)return '';
+ const got=account.channel_claimed;
+ return '<section class="card" id="channelCard">'+row('<strong>⚽ Золотая Ставка</strong>',got?'<em>✓ Получено</em>':'<em>+3 попытки</em>')+
+ '<p class="small">Разборы матчей, новости и обновления SPORTS AI.'+(got?'':' Разовый бонус за подписку.')+'</p>'+
+ (got?button('Открыть канал ↗','channel','flat'):'<div class="grid">'+button('В канал ↗','channel','primary')+button('Проверить','channelcheck')+'</div>')+
+ '<div class="small" role="status" id="channelNote"></div></section>'
+}
+async function checkChannel(){
+ if(checkingChannel||busy||page!=='home'||!account?.channel_url||account.channel_claimed)return;
+ returningFromChannel=false;checkingChannel=true;
+ const user=account;
+ const tell=s=>{if($('channelNote'))$('channelNote').textContent=s};
+ tell('Проверяем подписку…');
+ try{
+  const x=await request('/channel-bonus',new FormData());
+  if(user!==account||typeof x.awarded!=='boolean'||!x.access)return;
+  account.channel_claimed=true;
+  if(page==='home'&&!busy){
+   const scroll=$('view').scrollTop;
+   Object.assign(account,x.access);
+   render('home');$('view').scrollTop=scroll;
+   tell(x.awarded?'Начислено 3 попытки ✓':'Бонус уже начислен.')
+  }else if(!busy)Object.assign(account,x.access)
+ }catch(e){tell(e.status?e.message:'Нет связи. Повтори проверку позже.')}
+ finally{checkingChannel=false}
+}
 function home(){
  const r=account.referral,goal=r&&nextReward(r.approved);
  return row('<strong>Анализ матча</strong>','<span class="balance">'+(pro()?esc(account.tariff||'PRO')+' · ∞':'Осталось · '+remaining())+'</span>')+
@@ -224,6 +253,7 @@ function home(){
  (!pro()&&!remaining()?'<h2>Попытки закончились</h2><p>Пригласи друга или выбери подписку</p>'+button('Тарифы','plans','primary')+button('Обновить баланс','reload','flat'):
  '<h2>Загрузи скриншот</h2><p>На нём должны быть видны обе команды</p><label class="file primary">＋　Выбрать скриншот<input id="picker" hidden type="file" accept="image/png,image/jpeg,image/webp"></label><p class="small">JPG, PNG или WebP до 10 МБ · скрой личные данные</p>')+
  '</section><div id="notice" role="status" class="small"></div>'+
+ channelCard()+
  (account.invite?'<button data-act="bonus" class="gift"><span class="present">'+gift+'</span><span><b>Пригласить друга</b><small>'+(r?.days_mode?'+1 день PRO':'+5 разборов')+' за регистрацию</small>'+(goal?'<small>'+Number(r.approved)+' из '+goal[0]+' · далее '+goal[1]+'</small>':'')+'</span><i>›</i></button>':'')+
  (data.items.length?'<div class="tail">'+row('<strong>Последний разбор</strong>',button('Все →','history','mini flat'))+button('<span>⚽　'+esc(data.items[0].a.teams)+'</span><em>›</em>','open:0','matchline')+'</div>':'')
 }
@@ -333,6 +363,8 @@ document.addEventListener('click',async e=>{
  if(k==='bot')return link(bot);
  if(k==='support')return link('https://t.me/podderzka24');
  if(k==='buy')return link('https://t.me/podderzka24');
+ if(k==='channel'){returningFromChannel=!account.channel_claimed;return link(account.channel_url)}
+ if(k==='channelcheck')return checkChannel();
  if(k==='bonus')return render('bonus');
  if(['sync','days','attempts','copyref','sendref'].includes(k))return referralAction(k);
  if(k==='run')return analyze();
