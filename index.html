@@ -33,7 +33,8 @@ canvas{display:block;width:100%;margin:auto;max-height:clamp(145px,24dvh,204px);
 </style></head>
 <body><div class="phone"><header><div class="brand">SPORTS <i>AI</i></div><small>Аналитика матчей</small></header><div id="view" class="wrap" aria-live="polite"></div><footer hidden id="nav"><button data-act="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 L12 3 21 10 V21 H15 V14 H9 V21 H3 Z"/></svg>Анализ</button><button data-act="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12 A9 9 0 1 0 6 5 L3 8 M3 3 V8 H8 M12 7 V12 L16 14"/></svg>История</button><button data-act="plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6 L8 11 12 4 16 11 21 6 19 18 H5 Z M6 21 H18"/></svg>Тарифы</button><button data-act="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 8 A4 4 0 1 1 8 8 A4 4 0 1 1 16 8 M4 21 Q4 15 12 15 Q20 15 20 21"/></svg>Профиль</button></footer></div><script>
 'use strict';
-const tg=window.Telegram?.WebApp,api='https://mysports-ai.duckdns.org',bot='https://t.me/MySports_AI_bot';
+let tg=window.Telegram?.WebApp;
+const api='https://mysports-ai.duckdns.org',bot='https://t.me/MySports_AI_bot';
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const row=(a,b)=>'<div class="row"><div>'+a+'</div><div>'+b+'</div></div>';
@@ -47,7 +48,7 @@ function store(){
 }
 function display(html,tab=''){
  $('view').innerHTML='<article>'+html+'</article>'; $('view').scrollTop=0;
- const canvas=document.querySelector('canvas');if(canvas)orb(canvas,page==='processing');
+ const canvas=document.querySelector('canvas');if(canvas){try{orb(canvas,page==='processing')}catch{canvas.parentElement.hidden=true}}
  $('nav').hidden=!tab;
  document.querySelectorAll('footer button').forEach(b=>b.className=b.dataset.act===tab?'sel':'flat');
 }
@@ -58,14 +59,43 @@ async function request(path,form){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),form?100000:15000);
  try{
  const res=await fetch(api+path,{method:form?'POST':'GET',headers:{'X-Telegram-Init-Data':tg.initData},body:form,signal:controller.signal,cache:'no-store',redirect:'error'});
- const obj=await res.json().catch(()=>({}));
- if(!res.ok)throw Error(res.status===401?'Открой приложение заново через Telegram.':typeof obj.detail==='string'?obj.detail:'Сервис временно недоступен.');
+ const obj=await res.json().catch(()=>null);
+ if(!res.ok){
+   const err=Error(res.status===401?'Сессия истекла. Закрой окно и снова нажми «Сделать анализ» в чате с ботом.':typeof obj?.detail==='string'?obj.detail:'Сервис временно недоступен.');
+   err.status=res.status;throw err
+ }
+ if(!obj||typeof obj!=='object')throw Error('Сервер не вернул данные.');
+ if(path.startsWith('/status')){
+   const id=JSON.parse(new URLSearchParams(tg.initData).get('user')||'{}')?.id;
+   if(!Number.isSafeInteger(id)||id<=0||(obj.account_id!=null&&String(id)!==String(obj.account_id))){
+     throw Object.assign(Error('Закрой окно и открой Sports AI из чата в том же аккаунте Telegram.'),{status:401})
+   }
+ }
  return obj
  }finally{clearTimeout(timer)}
 }
-function denied(reason){
- display(card('<h2>Открыть Sports AI</h2><p>'+esc(reason)+'</p>'+button('Перейти в Telegram','bot','primary')+button('Проверить доступ','reload')+support()))
+function denied(reason,heading='Не удалось проверить доступ'){
+ page='denied';
+ display(card('<h2>'+esc(heading)+'</h2><p>'+esc(reason)+'</p>'+button('Повторить проверку','reload','primary')+
+ (tg?.initData?button('Вернуться в бот','close'):button('Открыть в Telegram','bot'))+support()))
 }
+let pendingTimer,checks=0;
+function pending(){
+ if(page!=='pending'){
+   page='pending';
+   display(card('<h2>Ждём подтверждения</h2><p>Проверяем регистрацию автоматически. Если бот уже открыл доступ, повторно регистрироваться не нужно.</p>'+
+      button('Проверить сейчас','reload','primary')+button('Вернуться в бот','close')+support()+'<small id="notice" role="status"></small>'))
+ }
+ if(checks<6){
+   note('Проверка обновится автоматически.');
+   pendingTimer=setTimeout(()=>{if(!document.hidden&&page==='pending')boot(true)},[2000,3500,5000,8000,12000,15000][checks++])
+ }else note('Если бот уже подтвердил регистрацию, а доступ не появился, напиши в поддержку.')
+}
+function resume(){
+ if(!document.hidden&&page==='pending'&&!busy){checks=0;boot(true)}
+}
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
 function plans(){
  const paid=pro();
  return '<h2>Тарифы</h2><p>Выбери подходящий формат анализа.</p>'+
@@ -89,22 +119,40 @@ function preview(){
 }
 
 
-async function boot(){
- if(!tg?.initData)return denied('Запусти приложение из чата с ботом.');
- if(busy)return;busy=true;
- display('<div class="loading"></div><center>Проверяем доступ…</center>');
+async function boot(auto=false){
+ if(busy)return;
+ clearTimeout(pendingTimer);
+ tg=window.Telegram?.WebApp;
+ if(!tg?.initData)return denied('Запусти приложение из чата с ботом.','Открыть Sports AI');
+ if(!auto)checks=0;
+ busy=true;
+ if(!auto)display('<div class="loading"></div><center>Проверяем доступ…</center>');
  try{
- const sample=new URLSearchParams(location.search).get('preview')==='1';
- account=await request(sample?'/status?preview=1':'/status');
- if(sample && account.examples)return preview();
- if(!['free','subscription_required','pro'].includes(account.status))return denied('Подтверди регистрацию в боте.');
- key='sports21:'+JSON.parse(new URLSearchParams(tg.initData).get('user')||'{}').id;
- if(!/^sports21:\d+$/.test(key))return denied('Открой приложение заново в Telegram.');
+ const params=new URLSearchParams(location.search);
+ const sample=params.get('preview')==='1'&&!auto;
+ const status=await request(sample?'/status?preview=1':'/status');
+ if(sample && status.status==='preview' && Array.isArray(status.examples)){
+   account=status;page='preview';demoIndex=0;return preview()
+ }
+ if(status.status==='registration_required'){
+   if(!auto)page='checking';
+   return pending()
+ }
+ if(!['free','subscription_required','pro'].includes(status.status))throw Error('Unknown status');
+ account=status;
+ key='sports21:'+JSON.parse(new URLSearchParams(tg.initData).get('user')).id;
  data={items:[],answers:{},teams:''};
- try{let old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old?.items)&&old.answers)data=old}catch{}
- render(new URLSearchParams(location.search).get('bonus')==='1'?'bonus':'home')
- }catch(e){denied('Не удалось проверить доступ. Попробуй ещё раз или открой бота заново.')}
- finally{busy=false}
+ try{
+  const old=JSON.parse(localStorage.getItem(key));
+  if(Array.isArray(old?.items))data.items=old.items.filter(r=>typeof r?.a?.teams==='string'&&typeof r.a.selection==='string').slice(0,50);
+  if(old?.answers&&typeof old.answers==='object')data.answers=old.answers
+ }catch{}
+ render(params.get('bonus')==='1'&&account.invite?'bonus':'home')
+ }catch(e){
+   if(e.status===401)denied(e.message,'Открой Sports AI заново');
+   else if(auto && page==='pending'&&checks<6){pending();note('Нет ответа. Проверим ещё раз автоматически.')}
+   else denied('Проверь соединение и попробуй ещё раз. Повторно регистрироваться не нужно.')
+ }finally{busy=false}
 }
 function orb(canvas,fast=false){
  const ctx=canvas.getContext('2d'),pi=Math.PI,τ=2*pi;
@@ -191,7 +239,7 @@ function bonus(){
  card('<h3>Ещё +1 день PRO</h3><span>За первую оплаченную подписку Lite или PRO каждого приглашённого друга. Начислим после подтверждения оплаты администратором. Продления и подарки не учитываются.</span>','extra')+
  card(row('<strong>Мои приглашения</strong>',button('Обновить','sync','mini'))+row('Подтвердили',n)+row('В ожидании',Number(r.pending))+row('Купили подписку',Number(r.paid))+row('Начислено разборов','+'+Number(r.earned_attempts))+row('Начислено дней PRO','+'+Number(r.earned_days)))+
  card(row('<strong>Разовые награды</strong>',next?n+' из '+next[0]:'Все открыты')+'<div class="meter"><div style="width:'+pct+'%"></div></div>'+
- [[5,'+10 разборов'],[10,'+3 дня PRO'],[25,'+10 дней PRO']].map(([limit,label])=>row((r.steps.includes(limit)?'<em>✓</em> ':'')+limit+' друзей',label)).join('')+'<small>Считаем подтверждённые регистрации. Пороговые бонусы суммируются с обычными.</small>')+
+ [[5,'+10 разборов'],[10,'+3 дня PRO'],[25,'+10 дней PRO']].map(([limit,label])=>row((r.steps?.includes(limit)?'<em>✓</em> ':'')+limit+' друзей',label)).join('')+'<small>Считаем подтверждённые регистрации. Пороговые бонусы суммируются с обычными.</small>')+
  (r.can_choose?card('<strong>За будущие регистрации</strong>'+row(button('+5 разборов','attempts',r.days_mode?'':'sel'),button('+1 день PRO','days',r.days_mode?'sel':''))+'<small>Выбери один вариант. После окончания подписки начисляем разборы.</small><div class="small" id="choiceinfo" role="status"></div>'):'<p class="small">С активной подпиской можно выбрать +1 день PRO вместо 5 разборов за будущие приглашения.</p>')+
  '<details><summary>Когда начисляется бонус?</summary><p>Учитывается первая привязанная ссылка до регистрации. За простой переход, повторную регистрацию или приглашение себя бонуса нет. Дни добавляются к активной подписке или начинают действовать сразу. Доступ к анализу требует регистрации.</p></details>'
 }
@@ -212,7 +260,8 @@ async function referralAction(k){
  try{
    if(k==='sync'){
       const updated=await request('/status');
-      if(!updated.invite)return denied('Открой бот и проверь доступ.');
+      if(updated.status==='registration_required'){checks=0;return pending()}
+      if(!updated.invite)throw Error('Нет ссылки');
       account=updated
    }else{
       const body=new FormData();body.append('choice',k);
@@ -278,10 +327,10 @@ async function analyze(){
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-act]');if(!b||busy)return;
  const [k,v]=b.dataset.act.split(':');
- if(k==='close'){tg.close();return}
+ if(k==='close'){if(tg?.close)tg.close();else link(bot);return}
  if(k==='nextdemo'){demoIndex=(demoIndex+1)%account.examples.length;return preview()}
  if(k==='reload')return boot();
- if(k==='bot')return link(bot+'?start=app');
+ if(k==='bot')return link(bot);
  if(k==='support')return link('https://t.me/podderzka24');
  if(k==='buy')return link('https://t.me/podderzka24');
  if(k==='bonus')return render('bonus');
@@ -296,4 +345,4 @@ document.addEventListener('click',async e=>{
  if(k==='next'){question=(question+1)%quiz.length;return render('duel')}
  if(['home','history','profile','duel','plans'].includes(k))render(k)
 });
-tg?.ready();tg?.expand();boot();</script></body></html>
+try{tg?.ready?.();tg?.expand?.();tg?.onEvent?.('activated',resume)}catch{}boot();</script></body></html>
