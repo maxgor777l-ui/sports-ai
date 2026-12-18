@@ -310,10 +310,66 @@ function historyView(){
  let rows=data.items.map((v,i)=>filter&&!v.star?'':button('<strong>'+esc(v.a.teams)+'</strong><br><small>'+esc(v.date)+' · '+esc(v.a.selection)+(v.star?' ★':'')+'</small>','open:'+i)).join('');
  return '<h2>История</h2><div class="grid">'+button('Все','all',filter?'':'sel')+button('★ Избранные','stars',filter?'sel':'')+'</div>'+(rows||card(filter?'Нажми ☆ в разборе, чтобы добавить его сюда.':'После первого анализа здесь появится результат.'))+'<small>До 50 последних разборов на этом устройстве. Сами снимки в истории не сохраняются.</small>'+ (data.items.length?button('Очистить историю','clear','flat'):'')
 }
+function posterCanvas(a,date){
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;
+ const g=c.getContext('2d'),mint='#64ffcb',ice='#a8bfdc';
+ const bg=g.createLinearGradient(0,0,1080,1350);
+ bg.addColorStop(0,'#08214b');bg.addColorStop(.52,'#101932');bg.addColorStop(1,'#040b19');
+ g.fillStyle=bg;g.fillRect(0,0,1080,1350);
+ g.save();g.translate(865,330);g.rotate(-.35);
+ g.strokeStyle='#5eabff33';g.lineWidth=7;
+ for(const r of [148,360,382]){g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke()}
+ g.strokeRect(-330,-560,660,1120);g.fillStyle='#387aff22';g.fillRect(-330,-3,660,6);g.restore();
+ function label(value,x,y,size,color='#fff',width=936,rows=1){
+  const words=String(value||'').trim().split(/\s+/);let lines;
+  for(let n=size;n>=26;n-=2){
+   g.font='900 '+n+'px Arial,sans-serif';lines=[''];
+   for(const w of words){
+    let i=lines.length-1,s=(lines[i]+' '+w).trim();
+    if(lines[i]&&g.measureText(s).width>width)lines.push(w);else lines[i]=s;
+   }
+   if(lines.length<=rows&&lines.every(s=>g.measureText(s).width<=width))break;
+  }
+  if(lines.length>rows||lines.some(s=>g.measureText(s).width>width*1.35))throw Error('long');
+  g.fillStyle=color;
+  lines.forEach((s,i)=>g.fillText(s,x,y+i*size*1.04,width));
+ }
+ label('SPORTS',72,110,52);label('AI',315,110,52,mint);
+ g.textAlign='right';label(String(date||'').split(',')[0],1008,108,32,ice,450);g.textAlign='left';
+ label(a.tournament||a.sport,72,225,38,mint);
+ label(a.teams,68,353,96,'white',935,2);
+ g.fillStyle='#192e50';g.fillRect(70,537,940,409);g.fillStyle=mint;g.fillRect(70,537,10,409);
+ label(a.market||'Прогноз',115,611,36,ice,840);
+ label(a.selection,112,715,74,'white',850,2);
+ label('Риск · '+(a.risk||'не указан'),115,892,36,'#ffcc6d',840);
+ label('А твой прогноз?',72,1080,66);label('@MySports_AI_bot',72,1165,50,mint);
+ label('18+   /   ИИ может ошибаться. Результат не гарантирован.',72,1280,30,ice);
+ return c;
+}
+let posterFile;
+function showPoster(){
+ try{
+  const c=posterCanvas(current.a,current.date),url=c.toDataURL('image/png');
+  posterFile=null;
+  try{posterFile=new File([Uint8Array.from(atob(url.split(',')[1]),x=>x.charCodeAt(0))],'sports-ai.png',{type:'image/png'})}catch{}
+  const native=posterFile&&navigator.share&&navigator.canShare?.({files:[posterFile]});
+  display(button('← К разбору','backReport','mini')+'<img id="posterImage" style="width:100%;display:block;border-radius:16px;margin:12px auto;max-width:400px;max-height:none;user-select:auto;-webkit-touch-callout:default" alt="Карточка прогноза" src="'+url+'">'+
+   (native?button('Поделиться картинкой','sendPoster','primary'):'')+button('Скачать PNG','savePoster',native?'':'primary')+
+   button('Отправить текст в Telegram','share')+'<small id="notice">Если скачивание недоступно, зажми картинку для сохранения. Текст отправляется отдельно.</small>','history');
+ }catch{note('Карточка не поместилась. Поделись текстом разбора.')}
+}
+async function exportPoster(k){
+ if(k==='sendPoster'){
+  try{await navigator.share({files:[posterFile]})}
+  catch(e){if(e.name!=='AbortError')note('Сохрани PNG и прикрепи к сообщению.')}
+ }else{
+  const a=document.createElement('a');a.href=$('posterImage').src;a.download='sports-ai.png';document.body.append(a);a.click();a.remove();
+ }
+}
 function result(){
  let a=current.a;
  return row(button('← К истории','history','mini'),button(current.star?'★ Сохранено':'☆ В избранное','star','mini'))+card('<small>'+esc([a.sport,a.tournament].filter(Boolean).join(' · '))+'</small><h2>'+esc(a.teams)+'</h2>'+esc(a.score_status),'score')+
- card('<small>'+esc(a.market)+'</small><h2>'+esc(a.selection)+'</h2><p>'+esc(a.analysis)+'</p><strong class="warn">Риск · '+esc(a.risk)+'</strong>')+card('<h3>Итог</h3>'+esc(a.conclusion))+'<p class="small">AI может ошибаться. Результат матча не гарантирован.</p>'+button('Новый анализ','home','primary')+button('Поделиться разбором','share')+'<small id="notice"></small>'
+ card('<small>'+esc(a.market)+'</small><h2>'+esc(a.selection)+'</h2><p>'+esc(a.analysis)+'</p><strong class="warn">Риск · '+esc(a.risk)+'</strong>')+card('<h3>Итог</h3>'+esc(a.conclusion))+'<p class="small">AI может ошибаться. Результат матча не гарантирован.</p>'+button('Новый анализ','home','primary')+button('Поделиться карточкой','poster')+button('Отправить текст','share')+'<small id="notice"></small>'
 }
 const quiz=[['Милан — Интер','1:1',1,2],['Реал — Барселона','2:1',0,0],['Арсенал — Челси','2:2',1,0]];
 function duel(){
@@ -357,6 +413,9 @@ async function analyze(){
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-act]');if(!b||busy)return;
  const [k,v]=b.dataset.act.split(':');
+ if(k==='poster')return showPoster();
+ if(k==='backReport')return render('result');
+ if(k==='savePoster'||k==='sendPoster')return exportPoster(k);
  if(k==='close'){if(tg?.close)tg.close();else link(bot);return}
  if(k==='nextdemo'){demoIndex=(demoIndex+1)%account.examples.length;return preview()}
  if(k==='reload')return boot();
