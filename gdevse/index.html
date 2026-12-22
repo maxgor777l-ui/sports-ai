@@ -1,0 +1,112 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>ГдеВсе · Беларусь</title><link rel=stylesheet href=leaflet.css>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e1b;color:white;font:16px system-ui;color-scheme:dark}main,nav{max-width:900px;margin:auto}main{padding:18px 16px 120px}button,input,textarea,select{font:inherit;border:none;border-radius:16px;padding:13px;background:#1a263e;color:white}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(1.2)}input,textarea,select{width:100%;margin:7px 0 15px;border:1px solid #354662}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header b{font-size:26px;letter-spacing:-1px}em{color:#79e6d3;font-style:normal}small,p,label{color:#acbbd4}small{font-size:13px}h1,h2,h3,p{margin:10px 0}h1{font-size:clamp(26px,5vw,39px);line-height:1.04;letter-spacing:-1px}h2{margin-top:22px;font-size:21px}.hero{position:relative;overflow:hidden;border-radius:25px;margin:18px 0;padding:24px 19px;background:linear-gradient(120deg,#293784,#344ea8 54%,#5273b5)}.hero>*{position:relative}.hero svg{position:absolute;right:0;bottom:0;height:100%;max-width:59%}.hero small{color:#ffe59e;font-weight:bold}.hot,.on{background:#83edd5;color:#092332}.hot{margin-top:12px}.scroll{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding:6px 0}.scroll button{white-space:nowrap;border-radius:25px;font-size:14px;padding:10px 15px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:12px}.card{width:100%;background:#131e33;display:flex;align-items:center;gap:14px;text-align:left;border:1px solid #24304a;border-radius:21px}.card span{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}.pic{display:grid;place-items:center;min-width:72px;height:85px;background:linear-gradient(145deg,#2c5166,#183146);font-size:36px;border-radius:16px}.card:nth-child(even) .pic{background:linear-gradient(140deg,#71415d,#332345)}.card small{font-weight:400}.card em{font-size:13px}nav{background:#111b2ef7;position:fixed;bottom:0;left:0;right:0;padding:10px 8px max(10px,env(safe-area-inset-bottom));border-top:1px solid #28364d;z-index:1100;gap:0}nav button{font-size:12px;color:#93a6c5;background:none;padding:6px 3px;flex:1}nav svg{display:block;margin:auto auto 5px}nav .active{color:#82efd9}nav button:nth-child(3){color:#82efd9}dialog{background:#101b30;border:1px solid #374867;border-radius:22px;width:min(94%,470px);max-height:88dvh;color:white;overflow-wrap:anywhere}dialog::backdrop{background:#020817cc}.wide{width:100%;margin:6px 0}.map{height:48dvh;border-radius:22px;background:#2c3850;margin:12px 0}.map .leaflet-tile-pane{filter:invert(1) hue-rotate(175deg) brightness(.84) saturate(.72)}.pin{background:#96f4d8;border-radius:50%;border:3px solid white;text-align:center;font-size:24px;box-shadow:0 6px 12px #0007}article{padding:15px;background:#152039;border-radius:16px;margin:10px 0;overflow-wrap:anywhere}summary{cursor:pointer}a{color:#96efda}
+dialog:has(#send)[open]{display:flex;flex-direction:column;padding:0;width:min(100%,520px);height:min(88dvh,680px);overflow:hidden}
+dialog:has(#send) .row{padding:10px 16px 0}
+dialog:has(#send) h3{margin:0;font-size:17px}
+.info{padding:0 16px 13px;color:#88ded1;font-size:13px}
+#historyBox{overflow:auto;flex:1;background:radial-gradient(ellipse at top left,#153344,transparent 70%),#0a1425;padding:16px;scrollbar-width:thin}
+#historyBox small{display:block;text-align:center;margin:0 auto 20px;font-size:12px}
+.bubble{width:fit-content;max-width:83%;border-radius:17px 17px 17px 4px;background:#233752;padding:10px 14px;line-height:1.4;margin-bottom:7px}
+.bubble em{font-weight:bold;font-size:14px}
+.mine{margin-left:auto;background:#88ebd6;color:#0b2831;border-radius:17px 17px 4px 17px}
+time{font-size:11px;opacity:.72;margin-left:10px;display:inline-block}
+#send{display:flex;gap:8px;padding:12px}
+#send input{margin:0;border-radius:24px;min-width:0}
+#send button{border-radius:50%;background:#83edd5;color:#092332;width:48px;flex-shrink:0;font-size:19px}
+@media(max-width:540px){dialog:has(#send)[open]{height:100dvh;max-height:100dvh;max-width:100%;border:0;border-radius:0}}
+</style><main><header><b>Где<em>Все</em> ✳</b><button id=city></button></header><div id=view></div></main><nav></nav><dialog id=modal></dialog>
+<style>
+.map{isolation:isolate;contain:paint}.map .leaflet-tile-pane{filter:none}
+.map .leaflet-control-attribution{font-size:10px;max-width:75vw;line-height:1.3}
+.map .leaflet-control-attribution a{color:#154267}
+.pin{cursor:pointer}
+</style>
+<script src=cities.js></script><script src=leaflet.js></script><script>
+const $=s=>document.querySelector(s),v=$('#view'),d=$('#modal'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const db=JSON.parse(localStorage.gv1||'null')||{city:'Минск',user:'Алекс',events:[],states:{},chats:{}}
+let tab=0,cat=0,map,list,point
+const types=['Все','Вечеринки','Прогулки','Настолки','Каток'],icons=['','🎄','✨','🎲','⛸️'],tabs=['Главная','Карта','Создать','Заявки','Профиль'],paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21','M12 2A10 10 0 1 1 11.99 2M12 7V17M7 12H17','M3 4H21V18H9L4 22V18H3ZM7 9H17M7 13H14','M12 3A4 4 0 1 1 11.99 3M4 21Q4 14 12 14T20 21']
+function save(){localStorage.gv1=JSON.stringify(db)}
+function popup(title,body){d.innerHTML='<div class=row><h3>'+esc(title)+'</h3><button aria-label="Закрыть" onclick="modal.close()">✕</button></div>'+body;if(!d.open)d.showModal()}
+const btn=(txt,act,c='wide')=>'<button class="'+c+'" onclick="'+act+'">'+txt+'</button>'
+function choose(){popup('Беларусь · 115 городов','<input placeholder="Найти город" aria-label="Город"><div id=results></div>');let input=d.querySelector('input'),norm=s=>s.toLowerCase().replaceAll('ё','е');input.oninput=()=>{$('#results').innerHTML=Object.keys(cities).sort((a,b)=>a.localeCompare(b,'ru')).filter(c=>norm(c).includes(norm(input.value.trim()))).map(c=>btn(c,'switchCity(this.textContent)')).join('')||'Город не найден'};input.oninput();input.focus()}
+$('#city').onclick=choose
+function switchCity(c){db.city=c;save();cat=0;d.close();go(tab===1?1:0)}
+function events(){let [x,y]=cities[db.city];return db.events.filter(e=>e.city===db.city).concat(['Новый год в кругу своих','За огнями города','Мафия и мандарины','Вечер на коньках'].map((title,i)=>({id:db.city+i,city:db.city,title,type:i+1,time:['22:00','20:30','19:00','17:00'][i],price:[30,0,10,15][i],host:['Лиза','Илья','Катя','Марк'][i],left:[3,7,2,4][i],text:['Готовим вместе, обмениваемся подарками и встречаем полночь.','Гуляем по центру с термосами и фотографируем огни.','Научим играть с нуля. Приноси любимую настолку!','Катаемся в своём темпе. После катка идём за какао.'][i],pos:[x+[.003,-.006,.001,-.002][i],y+[-.008,.005,.012,-.014][i]]})))}
+const price=e=>+e.price?e.price+' BYN':'Бесплатно'
+function card(e){return btn('<div class=pic>'+icons[e.type]+'</div><span><em>31 дек · '+e.time+' · '+price(e)+'</em>'+esc(e.title)+'<small>'+(e.mine?'Моя встреча':'Демо')+' · Свободно мест: '+e.left+'</small></span>','openEvent('+list.indexOf(e)+')','card')}
+function showMap(edit=false){
+map=L.map('map',{attributionControl:false,fadeAnimation:false,zoomAnimation:false,minZoom:6,maxZoom:18}).setView(cities[db.city],14);L.control.attribution({prefix:false}).addTo(map)
+const active=map
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{
+  maxNativeZoom:16,referrerPolicy:'strict-origin',
+  attribution:'<a href="https://www.arcgis.com/home/item.html?id=d8855ee4d3d74413babfb0f41203b168">Esri, HERE, Garmin, © OpenStreetMap contributors</a>'
+}).on('tileerror',()=>{if(active===map)$('#notice').textContent='Не удалось загрузить часть карты. Проверь подключение или измени масштаб.'}).addTo(map)
+function pin(pos,s){return L.marker(pos,{icon:L.divIcon({className:'pin',html:s,iconSize:[44,44]})}).addTo(map)}
+if(edit){let marker;map.on('click',e=>{point=[e.latlng.lat,e.latlng.lng];if(marker)marker.remove();marker=pin(point,'📍');$('#notice').textContent='Район выбран'})}
+else {list.forEach((e,i)=>pin(e.pos,icons[e.type]).on('click',()=>openEvent(i)));if(list.length)map.fitBounds(list.map(e=>e.pos),{padding:[35,35],maxZoom:15})}}
+function go(t){
+tab=t;d.close();if(map)map.remove();map=null;point=null;$('#city').textContent='⌖ '+db.city+' ▾'
+$('nav').innerHTML=tabs.map((s,i)=>btn('<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'+s,'go('+i+')',i===t?'active':'')).join('')
+list=events().filter(e=>t>1||!cat||e.type===cat)
+if(t<2){
+let snowy='<svg viewBox="0 0 225 220">'+Array.from({length:42},(_,i)=>'<circle cx="'+i*67%222+'" cy="'+i*39%210+'" r="'+(i%3+1)*.65+'" fill="white"/>').join('')+'<circle cx="158" cy="64" r="44" fill="#ffdf94"/><path fill="#9dbaff" d="M10 217L137 86L225 154V230H0"/><path fill="#dbeaff" d="M0 235L225 151V240Z"/>'+[68,154,192,103].map((x,i)=>'<g transform="translate('+x+' '+[165,127,151,143][i]+')"><path fill="#103b50" d="M0 -50L-25 0H-15L-36 35H36L15 0H25Z"/><path fill="#91ebdb" d="M0 -50L-16 -18L0 -25L14 -19Z"/><circle fill="#ffd384" r="4"/></g>').join('')+'</svg>'
+v.innerHTML=(t?'<h2>Карта встреч</h2>':'<div class=hero>'+snowy+'<small>31 ДЕКАБРЯ · 18+</small><h1>Найди своих<br>на Новый год</h1>'+btn('Смотреть карту →','go(1)','hot')+'</div>')+'<div class=scroll>'+types.map((s,i)=>btn(icons[i]+' '+s,'cat='+i+';go('+t+')',cat===i?'on':'')).join('')+'</div>'+(t?'<div class=map id=map></div><small id=notice>Метки показывают примерный район</small>':'')+'<h2>Встречи · '+list.length+'</h2><div class=grid>'+list.map(card).join('')+'</div><p>Локальное демо · события вымышлены</p>';if(t)showMap()
+}else other(t)
+window.scrollTo(0,0)}
+</script>
+<script>
+function other(t){
+if(t===2){
+v.innerHTML='<h2>Создать встречу</h2><p>'+db.city+' · 31 декабря · 18+</p><form id=create><label>Название<input required maxlength=60 name=title></label><label>Тип<select name=type>'+types.slice(1).map((s,i)=>'<option value='+ (i+1)+'>'+s+'</option>').join('')+'</select></label><div class=row><label>Начало<input type=time name=time required value="21:00"></label><label>Мест<input type=number min=1 max=100 required value=5 name=left></label><label>BYN с гостя<input required type=number min=0 max=999 value=0 name=price></label></div><label>Планы и правила<textarea required maxlength=500 name=text placeholder="Не указывай точный адрес"></textarea></label><p>Отметь примерное место на карте</p><div id=map class=map style="height:260px"></div><small id=notice></small><button class="hot wide">Создать в демо</button></form>'
+showMap(true);$('#create').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if(!data.title.trim()||!data.text.trim()||!point||map.distance(point,cities[db.city])>30000){$('#notice').textContent='Заполни поля и поставь метку в пределах 30 км от центра';return}db.events.unshift({...data,mine:true,city:db.city,id:Date.now(),pos:point,host:db.user});save();cat=0;go(1);openEvent(0)}
+}else if(t===3){
+let prev=db.city;list=Object.keys(cities).flatMap(c=>{db.city=c;return events().filter(e=>e.mine||db.states[e.id])});db.city=prev
+v.innerHTML='<h2>Заявки и чаты</h2>'+ (list.map((e,i)=>'<article><small>'+e.city+' · '+(db.states[e.id]?.status||'Организую')+'</small><h3>'+esc(e.title)+'</h3>'+(db.states[e.id]?.status==='Принято'?btn('В чат','chat('+i+')','hot wide'):'')+btn('Подробнее','openEvent('+i+')')+'</article>').join('')||btn('Найти встречу','go(0)'))
+}else{
+v.innerHTML='<h2>Профиль</h2><form id=profile><label>Имя<input name=user required maxlength=32 value="'+esc(db.user)+'"></label><label>О себе<textarea name=bio maxlength=250>'+esc(db.bio||'')+'</textarea></label><button class="hot wide">Сохранить</button></form><p id=saved></p>'+btn('Город · '+db.city,'choose()')+'<article>Локальный прототип 18+<p>Данные остаются в браузере. Заявки и чат имитируют общение. Не вводи реальные адреса и контакты.</p><small>Города — <a href="https://ru.wikipedia.org/wiki/Города_Беларуси">Википедия</a>. Координаты — <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Карта — OpenStreetMap, Leaflet.</small></article>'
+$('#profile').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if(!data.user.trim())return;Object.assign(db,data);save();$('#saved').textContent='Профиль сохранён'}
+}}
+function openEvent(i){
+let e=list[i],a=db.states[e.id],accepted=a?.status==='Принято'
+let content='<p>'+e.city+' · 31 декабря · '+e.time+'</p><em>'+price(e)+' · 18+ · Мест: '+(e.left-(accepted?1:0))+'</em><article>'+esc(e.text)+'</article><small>Организатор · '+esc(e.host)+' · Демо</small>'
+if(!a)content+=e.mine?btn('Получить заявку от Саши','joinEvent('+i+',true)'):'<textarea id=note maxlength=250 placeholder="Расскажи о себе"></textarea>'+btn('Хочу присоединиться','joinEvent('+i+',false)','hot wide')
+else{
+content+='<article>'+a.status+'<p>'+esc(a.note)+'</p></article>'
+if(a.status==='На рассмотрении')content+='<small>Демо · вид организатора</small>'+btn('Принять','decide('+i+',true)','wide hot')+btn('Отклонить','decide('+i+',false)')
+if(accepted)content+=btn('Открыть чат','chat('+i+')','hot wide')
+content+=btn('Снять заявку','withdraw('+i+')')}
+popup(icons[e.type]+' '+e.title,content)}
+function joinEvent(i,mine){db.states[list[i].id]={status:'На рассмотрении',note:mine?'Саша · Привет! Можно к вам?':$('#note').value};update(i)}
+function decide(i,ok){db.states[list[i].id].status=ok?'Принято':'Отклонено';update(i)}
+function update(i){save();let id=list[i].id;if(tab===3)go(3);openEvent(list.findIndex(e=>e.id===id))}
+function withdraw(i){delete db.states[list[i].id];save();go(tab)}
+function chat(i){
+ const e=list[i],messages=db.chats[e.id]||=[]
+ popup(e.title,'<div class="info">'+icons[e.type]+' '+esc(e.city)+' · 31 декабря, '+e.time+' · Демо</div><div role="log" id=historyBox><small>Сообщения видны только на этом устройстве</small><div class=bubble><em>'+esc(e.mine?'Саша':e.host)+'</em><br>'+(e.mine?'Можно принести настолки? 🎲':'Привет! Рады, что ты с нами 🎄 Что возьмёшь с собой?')+'</div></div><form id=send><input aria-label="Сообщение" autocomplete=off maxlength=500 placeholder="Сообщение…"><button aria-label="Отправить">➤</button></form>')
+ const log=$('#historyBox'),input=$('#send input')
+ function show(msg){
+ let b=document.createElement('div');b.className='bubble mine'
+ b.innerHTML=typeof msg==='string'?esc(msg.replace(/^.*? · /,'')):esc(msg.body)+'<time>'+new Date(msg.at).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})+'</time>'
+ log.append(b);log.scrollTop=log.scrollHeight
+ }
+ messages.forEach(show)
+ $('#send').onsubmit=event=>{event.preventDefault();let body=input.value.trim();if(!body)return
+ let msg={body,at:Date.now()};messages.push(msg)
+ try{save()}catch{messages.pop();input.setCustomValidity('Не удалось сохранить сообщение');input.reportValidity();return}
+ show(msg);input.value='';input.focus()}
+ input.oninput=()=>input.setCustomValidity('')
+}
+if(location.protocol==='https:'&&location.hash.includes('tgWebApp')){
+const sdk=document.createElement('script')
+sdk.src='https://telegram.org/js/telegram-web-app.js'
+sdk.onload=()=>{const tg=window.Telegram.WebApp;tg.ready();tg.expand();tg.onEvent('viewportChanged',()=>map?.invalidateSize())}
+document.head.append(sdk)
+}
+go(0);if(location.search==='?view=map')setTimeout(()=>go(1),200)
+</script></html>
+
+
+
+
